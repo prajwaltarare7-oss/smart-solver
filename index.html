@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Smart Solver</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#a9b7cc;--accent:#68a7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#14233b);color:#f4f7fc;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:28px 18px 48px}.brand{font-size:14px;color:#9fc5ff;letter-spacing:.16em;font-weight:800}
+h1{font-size:clamp(34px,8vw,54px);margin:10px 0}p{color:var(--muted);line-height:1.6}.panel{background:#121d30;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:22px;box-shadow:0 18px 55px #0004}
+label{display:block;font-weight:650;margin:14px 0 8px}select,textarea,input{width:100%;background:#0b1424;color:#fff;border:1px solid #344762;border-radius:12px;padding:13px;font:inherit}
+textarea{min-height:110px;resize:vertical}.upload{display:block;border:1px dashed #6483aa;border-radius:16px;padding:18px;text-align:center;background:#0d192b}
+button{width:100%;border:0;border-radius:13px;padding:15px;background:var(--accent);color:#081426;font-weight:800;font-size:16px;margin-top:16px}
+#preview{display:none;max-width:100%;max-height:300px;object-fit:contain;margin:14px auto;border-radius:12px}
+.note{font-size:13px;color:#9aabc2}.status{padding:12px;border-radius:12px;background:#0b1424;color:#c4d8f4;margin-top:14px}
+</style>
+</head>
+<body><main>
+<div class="brand">SMART SOLVER</div>
+<h1>Understand every step.</h1>
+<p>Upload or capture a math question and choose the language for your explanation.</p>
+<section class="panel">
+<label for="language">Solution language</label>
+<select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+<label for="photo">Add a question photo</label>
+<div class="upload">📷 Choose a photo or take a picture<input id="photo" type="file" accept="image/*" capture="environment"></div>
+<img id="preview" alt="Selected question preview">
+<label for="question">Or type your math question</label>
+<textarea id="question" placeholder="Type the question here..."></textarea>
+<button id="solve" type="button">Solve my question</button>
+<div id="status" class="status" role="status">Add a photo or type a question to get started.</div>
+<p class="note">Photo preview and question entry are ready. The solving service still needs to be connected before answers can be generated.</p>
+</section>
+</main>
+<script>
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),status=document.getElementById('status');
+photo.addEventListener('change',()=>{const f=photo.files&&photo.files[0];if(!f)return;preview.src=URL.createObjectURL(f);preview.style.display='block';status.textContent='Photo selected. The solving service is not connected yet.';});
+document.getElementById('solve').addEventListener('click',()=>{const hasPhoto=photo.files&&photo.files.length;const typed=document.getElementById('question').value.trim();status.textContent=(!hasPhoto&&!typed)?'Please add a photo or type a question.':'Your question is ready, but real photo recognition and step-by-step solving need a secure solving service that has not been connected yet.';});
+</script>
+</body></html>
