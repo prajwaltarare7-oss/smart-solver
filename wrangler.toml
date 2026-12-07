@@ -1,0 +1,6 @@
+name = "smart-solver-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://prajwaltarare7-oss.github.io"
