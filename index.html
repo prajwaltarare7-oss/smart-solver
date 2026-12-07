@@ -11,7 +11,7 @@
 main{width:min(760px,100%);margin:auto;padding:28px 18px 48px}.brand{font-size:14px;color:#9fc5ff;letter-spacing:.16em;font-weight:800}
 h1{font-size:clamp(34px,8vw,54px);margin:10px 0}p{color:var(--muted);line-height:1.6}.panel{background:#121d30;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:22px;box-shadow:0 18px 55px #0004}
 label{display:block;font-weight:650;margin:14px 0 8px}select,textarea,input{width:100%;background:#0b1424;color:#fff;border:1px solid #344762;border-radius:12px;padding:13px;font:inherit}
-textarea{min-height:110px;resize:vertical}.upload{display:block;border:1px dashed #6483aa;border-radius:16px;padding:18px;text-align:center;background:#0d192b}
+textarea{min-height:110px;resize:vertical}\n#solution{display:none;white-space:pre-wrap;line-height:1.75;background:#0b1424;border:1px solid #344762;border-radius:14px;padding:16px;margin-top:16px;color:#eef5ff;overflow-wrap:anywhere}\nbutton:disabled{opacity:.6;cursor:wait}.upload{display:block;border:1px dashed #6483aa;border-radius:16px;padding:18px;text-align:center;background:#0d192b}
 button{width:100%;border:0;border-radius:13px;padding:15px;background:var(--accent);color:#081426;font-weight:800;font-size:16px;margin-top:16px}
 #preview{display:none;max-width:100%;max-height:300px;object-fit:contain;margin:14px auto;border-radius:12px}
 .note{font-size:13px;color:#9aabc2}.status{padding:12px;border-radius:12px;background:#0b1424;color:#c4d8f4;margin-top:14px}
@@ -30,13 +30,15 @@ button{width:100%;border:0;border-radius:13px;padding:15px;background:var(--acce
 <label for="question">Or type your math question</label>
 <textarea id="question" placeholder="Type the question here..."></textarea>
 <button id="solve" type="button">Solve my question</button>
-<div id="status" class="status" role="status">Add a photo or type a question to get started.</div>
+<div id="status" class="status" role="status">Add a photo or type a question to get started.</div>\n<div id="solution" aria-live="polite"></div>
 <p class="note">Photo preview and question entry are ready. The solving service still needs to be connected before answers can be generated.</p>
 </section>
 </main>
 <script>
-const photo=document.getElementById('photo'),preview=document.getElementById('preview'),status=document.getElementById('status');
-photo.addEventListener('change',()=>{const f=photo.files&&photo.files[0];if(!f)return;preview.src=URL.createObjectURL(f);preview.style.display='block';status.textContent='Photo selected. The solving service is not connected yet.';});
-document.getElementById('solve').addEventListener('click',()=>{const hasPhoto=photo.files&&photo.files.length;const typed=document.getElementById('question').value.trim();status.textContent=(!hasPhoto&&!typed)?'Please add a photo or type a question.':'Your question is ready, but real photo recognition and step-by-step solving need a secure solving service that has not been connected yet.';});
+const API_URL="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/solve";
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),status=document.getElementById('status'),solve=document.getElementById('solve'),solution=document.getElementById('solution');
+photo.addEventListener('change',()=>{const f=photo.files&&photo.files[0];if(!f)return;preview.src=URL.createObjectURL(f);preview.style.display='block';status.textContent='Photo selected. Tap Solve to read and explain it.';solution.style.display='none';});
+function toBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file);});}
+solve.addEventListener('click',async()=>{const file=photo.files&&photo.files[0],typed=document.getElementById('question').value.trim();if(!file&&!typed){status.textContent='Please add a photo or type a question.';return;}if(file&&file.size>8*1024*1024){status.textContent='Please choose an image smaller than 8 MB.';return;}solve.disabled=true;solve.textContent='Solving…';status.textContent='Reading the question and preparing a step-by-step solution…';solution.style.display='none';try{const payload={question:typed,language:document.getElementById('language').value};if(file){payload.imageBase64=await toBase64(file);payload.mimeType=file.type||'image/jpeg';}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Solver service error');solution.textContent=data.solution;solution.style.display='block';status.textContent='Solution generated. Check each step carefully.';}catch(err){status.textContent=err.message.includes('Failed to fetch')?'Solver connection is not configured yet. Please check the Worker URL and deployment.':err.message;}finally{solve.disabled=false;solve.textContent='Solve my question';}});
 </script>
 </body></html>
